@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% load bootstrap4 %}{% block content %}
+<h1>Мои задачи</h1><a class="btn btn-primary" href="/tasks/new/">Новая задача</a>
+{% for t in tasks %}<article class="{% if t.overdue %}border-danger{% elif t.completed %}bg-light{% endif %}">
+<span class="badge badge-{% if t.priority == 'high' %}danger{% elif t.priority == 'normal' %}primary{% else %}secondary{% endif %}">{{ t.get_priority_display }}</span>
+{% if t.completed %}✓ Выполнена{% elif t.overdue %}<strong class="text-danger">Просрочена</strong>{% else %}В работе{% endif %}
+<h2 class="mt-2">{% if t.completed %}<s>{{ t }}</s>{% else %}{{ t }}{% endif %}</h2>
+<small>{{ t.due_date|date:"d.m.Y H:i"|default:"Без срока" }}</small>{{ t.description|linebreaks }}
+<form method="post" action="/tasks/{{ t.pk }}/toggle/">{% csrf_token %}
+<button class="btn btn-outline-success">{% if t.completed %}Вернуть в работу{% else %}Завершить{% endif %}</button>
+<a class="btn btn-link" href="/tasks/{{ t.pk }}/edit/">Изменить</a><a class="text-danger" href="/tasks/{{ t.pk }}/delete/">Удалить</a></form></article>
+{% empty %}<p>Задач пока нет.</p>{% endfor %}
+{% endblock %}
